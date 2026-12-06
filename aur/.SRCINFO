@@ -1,0 +1,13 @@
+pkgbase = fototisk
+	pkgdesc = Photo printing like Windows 'Print Pictures' – 9x13, 10x15, contact sheet, to printer or PDF (Czech UI)
+	pkgver = 1.2.0
+	pkgrel = 1
+	url = https://github.com/krovak1/fototisk
+	arch = any
+	license = MIT
+	depends = python
+	depends = python-pyqt6
+	source = fototisk-1.2.0.tar.gz::https://github.com/krovak1/fototisk/archive/refs/tags/v1.2.0.tar.gz
+	sha256sums = 0d718f7bb7fdff29a8d470a072759561d674f5c1962eef8bb1ca2632b8644ff3
+
+pkgname = fototisk

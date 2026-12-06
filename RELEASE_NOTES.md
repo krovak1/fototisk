@@ -8,9 +8,9 @@ Tisk fotografií ve stylu „Tisk obrázků“ z Windows – pro Linux i Windows
 
 | Soubor | Pro |
 |---|---|
-| `FotoTisk-*-Setup.exe` | Windows 10/11 – instalátor s kontextovým menu |
+| `FotoTisk-*-Setup.exe` | Windows 10/11 – instalátor (NSIS) s kontextovým menu; Python a PyQt6 doinstaluje sám |
 | `FotoTisk-*-portable.exe` | Windows – bez instalace |
 | `fototisk-*.noarch.rpm` | Fedora / openSUSE – `sudo dnf install ./fototisk-*.rpm` |
 | `fototisk_*_all.deb` | Ubuntu / Kubuntu / KDE Neon / Debian – `sudo apt install ./fototisk_*.deb` |
 | `FotoTisk-*-windows-python.zip` | Windows s Pythonem – `instalovat-windows.bat` |
-| Source code | Manjaro/Arch: `makepkg -si` |
+| `fototisk-*-any.pkg.tar.zst` | Manjaro / Arch – `sudo pacman -U fototisk-*.pkg.tar.zst` nebo z AUR: `yay -S fototisk` |

@@ -2,3 +2,7 @@ build/
 dist/
 __pycache__/
 *.pyc
+aur/src/
+aur/pkg/
+aur/*.tar.gz
+aur/*.pkg.tar.*

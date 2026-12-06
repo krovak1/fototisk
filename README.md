@@ -22,11 +22,12 @@ Obdoba „Tisk obrázků“ z Windows 10/11: označíte fotky → pravé tlačí
 | `./spustit.sh [fotky]` | spuštění bez instalace |
 | `./build-rpm.sh` | RPM balíček do `dist/` (Fedora) |
 | `./build-deb.sh` | DEB balíček do `dist/` (Kubuntu, Neon) |
-| `makepkg -si` | Manjaro/Arch (PKGBUILD) |
+| `makepkg -si` | Manjaro/Arch (PKGBUILD); AUR balíček je ve složce `aur/` |
 
 ## Windows
 | Skript | Co dělá |
 |---|---|
+| `installer-python.nsi` | NSIS instalátor sestavitelný i na Linuxu (`makensis`), Python doinstaluje sám |
 | `build-windows.bat` | sestaví `FotoTisk.exe` (PyInstaller) a instalátor `FotoTisk-X.Y.Z-Setup.exe` (NSIS, `installer.nsi`) |
 | `instalovat-windows.bat` | instalace bez exe (Python + PyQt6), kontextové menu + *Odeslat do* |
 | `spustit.bat` | spuštění bez instalace |
@@ -36,6 +37,9 @@ Instalátor (Setup.exe) přidá položku **Vytisknout fotky (FotoTisk)** do kont
 i složek, *Odeslat do*, nabídku Start a odinstalaci v Nastavení → Aplikace.
 
 ## Nahrání na GitHub + release
+`./nahraj na git.sh` nahraje kód, vytvoří/aktualizuje release se všemi balíčky z `dist/`
+(Setup.exe, RPM, DEB, Arch, zip) a pošle balíček do AUR. `./nahraj na git.sh --build` je předtím sestaví znovu.
+
 Stačí spustit **jeden** skript – nahraje kód i workflow `.github/workflows/release.yml`.
 Od té chvíle GitHub Actions při každém releasu/tagu `vX.Y.Z` sám sestaví RPM, DEB,
 Windows `Setup.exe` (NSIS) a `portable.exe` a přidá je do releasu
