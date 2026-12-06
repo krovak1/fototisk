@@ -8,6 +8,7 @@ for /f "tokens=3 delims= " %%v in ('findstr /b /c:"VERSION = " fototisk.py') do 
 where gh >nul 2>&1 || winget install --id GitHub.cli -e --accept-package-agreements --accept-source-agreements
 where gh >nul 2>&1 || set "PATH=%PATH%;%ProgramFiles%\GitHub CLI"
 gh auth status >nul 2>&1 || gh auth login -w -p https
+gh auth status 2>&1 | findstr /c:"workflow" >nul || gh auth refresh -h github.com -s workflow
 gh auth setup-git >nul 2>&1
 
 if not exist "dist\FotoTisk-%VER%-Setup.exe" call build-windows.bat

@@ -17,6 +17,7 @@ if ! command -v gh >/dev/null; then
   else echo "Nainstalujte gh: https://cli.github.com"; exit 1; fi
 fi
 gh auth status >/dev/null 2>&1 || gh auth login -w -p https
+gh auth status 2>&1 | grep -q "workflow" || gh auth refresh -h github.com -s workflow   # kvůli .github/workflows
 gh auth setup-git >/dev/null 2>&1 || true
 
 # --- balíčky

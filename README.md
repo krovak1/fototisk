@@ -36,6 +36,11 @@ Instalátor (Setup.exe) přidá položku **Vytisknout fotky (FotoTisk)** do kont
 i složek, *Odeslat do*, nabídku Start a odinstalaci v Nastavení → Aplikace.
 
 ## Nahrání na GitHub + release
+Stačí spustit **jeden** skript – nahraje kód i workflow `.github/workflows/release.yml`.
+Od té chvíle GitHub Actions při každém releasu/tagu `vX.Y.Z` sám sestaví RPM, DEB,
+Windows `Setup.exe` (NSIS) a `portable.exe` a přidá je do releasu
+(ručně: Actions → Release → Run workflow).
+
 - Linux: `./nahraj na git.sh` – sestaví RPM + DEB + zip, nahraje kód a vytvoří release `vX.Y.Z`
 - Windows: `nahraj na git.bat` – sestaví Setup.exe + portable.exe, nahraje kód a přidá je do releasu
 

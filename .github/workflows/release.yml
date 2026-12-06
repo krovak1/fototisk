@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: bash build-deb.sh && bash build-rpm.sh
+      - name: Zip pro Windows (Python)
+        run: |
+          VER=$(grep -oP '^VERSION = "\K[^"]+' fototisk.py)
+          W=tmp/FotoTisk-$VER-windows-python; mkdir -p $W
+          cp fototisk.py fototisk.svg fototisk.ico README.md spustit.bat instalovat-windows.bat odinstalovat-windows.bat $W/
+          (cd tmp && zip -qr ../dist/FotoTisk-$VER-windows-python.zip FotoTisk-$VER-windows-python)
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/* }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install PyQt6 pyinstaller
+      - run: pyinstaller --noconfirm --onefile --windowed --name FotoTisk --icon fototisk.ico --add-data "fototisk.svg;." fototisk.py
+      - name: NSIS instalátor
+        shell: bash
+        run: |
+          VER=$(grep -oP '^VERSION = "\K[^"]+' fototisk.py)
+          choco install nsis -y --no-progress
+          "/c/Program Files (x86)/NSIS/makensis.exe" -DVERSION=$VER installer.nsi
+          cp dist/FotoTisk.exe dist/FotoTisk-$VER-portable.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "dist/FotoTisk-*.exe" }
+
+  release:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP '^VERSION = "\K[^"]+' fototisk.py)
+          gh release create "v$VER" out/* --title "FotoTisk $VER" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA" \
+            || gh release upload "v$VER" out/* --clobber
