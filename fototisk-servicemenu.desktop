@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/jpeg;image/png;image/webp;image/tiff;image/bmp;image/gif;image/heic;image/avif;inode/directory;
+Actions=fototisk
+X-KDE-Priority=TopLevel
+
+[Desktop Action fototisk]
+Name=Print photos…
+Name[cs]=Vytisknout fotky…
+Icon=document-print
+Exec=fototisk %F

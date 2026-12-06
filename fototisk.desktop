@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=FotoTisk
+Name[cs]=FotoTisk – tisk fotografií
+GenericName=Photo printing
+GenericName[cs]=Tisk fotografií
+Comment=Print photos in layouts like 9x13, 10x15 or contact sheet, to a printer or PDF
+Comment[cs]=Tisk fotek v rozvržení 9×13, 10×15, kontaktní list… na tiskárnu nebo do PDF
+Exec=fototisk %F
+Icon=fototisk
+Terminal=false
+Categories=Graphics;Photography;Utility;
+MimeType=image/jpeg;image/png;image/webp;image/tiff;image/bmp;image/gif;image/heic;image/avif;
+Keywords=print;photo;pdf;tisk;fotky;

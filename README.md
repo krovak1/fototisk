@@ -1,0 +1,39 @@
+# FotoTisk – tisk fotografií pro Linux
+
+Obdoba „Tisk obrázků“ z Windows 10/11: označíte fotky → pravé tlačítko → **Vytisknout fotky…**
+
+## Funkce
+- Rozvržení: celá stránka, 13×18, 15×21, 20×25, 10×15, 9×13, peněženka 6×9, pasová 3,5×4,5,
+  2/4/6/9/12/20 na stránku, kontaktní list (35 s názvy), vlastní velikost v mm
+- U pevných velikostí se automaticky spočítá, kolik se jich na papír vejde (vidět v seznamu „×4“)
+- Tisk na libovolnou tiskárnu (CUPS) nebo **Uložit jako PDF** (150/300/600 DPI)
+- Papír A4, A5, A3, Letter a fotopapíry 10×15, 13×18, 9×13, 15×20, 20×30; na výšku/na šířku
+- Oříznutí do rámečku / celá fotka, automatické otáčení, kopie, okraje, mezery,
+  popisky, vodítka pro stříhání, „vyplnit stránku jednou fotkou“
+- Vzhled: tmavý, světlý (barva mušle) nebo podle systému
+- Živý náhled se stránkováním, přetahování fotek, otáčení podle EXIF, pamatuje si nastavení
+- Kontextové menu: Dolphin (KDE 5/6), Nautilus, Caja, Nemo; funguje i na složku
+
+## Linux
+| Skript | Co dělá |
+|---|---|
+| `./install.sh` | nainstaluje PyQt6 + aplikaci + kontextové menu |
+| `./uninstall.sh` | odinstaluje |
+| `./spustit.sh [fotky]` | spuštění bez instalace |
+| `./build-rpm.sh` | RPM balíček do `dist/` (Fedora) |
+| `./build-deb.sh` | DEB balíček do `dist/` (Kubuntu, Neon) |
+| `makepkg -si` | Manjaro/Arch (PKGBUILD) |
+| `./nahraj na git.sh` | nahraje na GitHub `krovak1/fototisk` (+ release z `dist/`) |
+
+## Windows
+| Skript | Co dělá |
+|---|---|
+| `instalovat-windows.bat` | PyQt6 + položka **Vytisknout fotky (FotoTisk)** v kontextovém menu fotek i složek + *Odeslat do* |
+| `spustit.bat` | spuštění bez instalace |
+| `build-windows.bat` | samostatné `FotoTisk.exe` (PyInstaller) |
+| `odinstalovat-windows.bat` | odinstaluje |
+
+Ve Windows 11 je položka pod *Zobrazit další možnosti* (Shift+F10) – stejně jako u jiných klasických programů.
+Víc označených fotek se vždy otevře v jednom okně.
+
+Zkratky: `Ctrl+P` tisk, `PgUp/PgDown` stránky.

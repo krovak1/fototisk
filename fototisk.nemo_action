@@ -1,0 +1,7 @@
+[Nemo Action]
+Name=Vytisknout fotky…
+Comment=Tisk fotografií (FotoTisk)
+Exec=fototisk %F
+Icon-Name=document-print
+Selection=notnone
+Extensions=jpg;jpeg;png;webp;tif;tiff;bmp;gif;heic;avif;

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Skript pro Nautilus / Caja (pravé tlačítko → Skripty → Vytisknout fotky)
+IFS=$'\n'
+FILES=(${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-$CAJA_SCRIPT_SELECTED_FILE_PATHS})
+[ ${#FILES[@]} -eq 0 ] && FILES=("$@")
+exec fototisk "${FILES[@]}"
