@@ -23,15 +23,21 @@ Obdoba „Tisk obrázků“ z Windows 10/11: označíte fotky → pravé tlačí
 | `./build-rpm.sh` | RPM balíček do `dist/` (Fedora) |
 | `./build-deb.sh` | DEB balíček do `dist/` (Kubuntu, Neon) |
 | `makepkg -si` | Manjaro/Arch (PKGBUILD) |
-| `./nahraj na git.sh` | nahraje na GitHub `krovak1/fototisk` (+ release z `dist/`) |
 
 ## Windows
 | Skript | Co dělá |
 |---|---|
-| `instalovat-windows.bat` | PyQt6 + položka **Vytisknout fotky (FotoTisk)** v kontextovém menu fotek i složek + *Odeslat do* |
+| `build-windows.bat` | sestaví `FotoTisk.exe` (PyInstaller) a instalátor `FotoTisk-X.Y.Z-Setup.exe` (NSIS, `installer.nsi`) |
+| `instalovat-windows.bat` | instalace bez exe (Python + PyQt6), kontextové menu + *Odeslat do* |
 | `spustit.bat` | spuštění bez instalace |
-| `build-windows.bat` | samostatné `FotoTisk.exe` (PyInstaller) |
-| `odinstalovat-windows.bat` | odinstaluje |
+| `odinstalovat-windows.bat` | odinstaluje verzi z `instalovat-windows.bat` |
+
+Instalátor (Setup.exe) přidá položku **Vytisknout fotky (FotoTisk)** do kontextového menu fotek
+i složek, *Odeslat do*, nabídku Start a odinstalaci v Nastavení → Aplikace.
+
+## Nahrání na GitHub + release
+- Linux: `./nahraj na git.sh` – sestaví RPM + DEB + zip, nahraje kód a vytvoří release `vX.Y.Z`
+- Windows: `nahraj na git.bat` – sestaví Setup.exe + portable.exe, nahraje kód a přidá je do releasu
 
 Ve Windows 11 je položka pod *Zobrazit další možnosti* (Shift+F10) – stejně jako u jiných klasických programů.
 Víc označených fotek se vždy otevře v jednom okně.
