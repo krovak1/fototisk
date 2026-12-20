@@ -1,54 +1,53 @@
-# FotoTisk – tisk fotografií pro Linux
+# FotoTisk – tisk fotografií pro Linux a Windows
 
 Obdoba „Tisk obrázků“ z Windows 10/11: označíte fotky → pravé tlačítko → **Vytisknout fotky…**
+Vzhled jako Strážce a Čistič – motivy **Tmavý**, **Světlý** a **Mušle**.
 
 ## Funkce
 - Rozvržení: celá stránka, 13×18, 15×21, 20×25, 10×15, 9×13, peněženka 6×9, pasová 3,5×4,5,
   2/4/6/9/12/20 na stránku, kontaktní list (35 s názvy), vlastní velikost v mm
-- U pevných velikostí se automaticky spočítá, kolik se jich na papír vejde (vidět v seznamu „×4“)
-- Tisk na libovolnou tiskárnu (CUPS) nebo **Uložit jako PDF** (150/300/600 DPI)
+- U pevných velikostí se automaticky spočítá, kolik se jich vejde na papír (×4, ×9…)
+- Tisk na libovolnou tiskárnu nebo **Uložit jako PDF** (150/300/600 DPI)
 - Papír A4, A5, A3, Letter a fotopapíry 10×15, 13×18, 9×13, 15×20, 20×30; na výšku/na šířku
-- Oříznutí do rámečku / celá fotka, automatické otáčení, kopie, okraje, mezery,
-  popisky, vodítka pro stříhání, „vyplnit stránku jednou fotkou“
-- Vzhled: tmavý, světlý (barva mušle) nebo podle systému
-- Živý náhled se stránkováním, přetahování fotek, otáčení podle EXIF, pamatuje si nastavení
-- Kontextové menu: Dolphin (KDE 5/6), Nautilus, Caja, Nemo; funguje i na složku
+- Oříznutí do rámečku, automatické otáčení (i podle EXIF), kopie, okraje, mezery, popisky,
+  vodítka pro stříhání, „vyplnit stránku jednou fotkou“
+- Živý náhled se stránkováním, přetahování fotek, více označených fotek = jedno okno
+- Kontextové menu: Dolphin (KDE 5/6), Nautilus, Caja, Nemo, Windows 10/11 (+ Odeslat do)
 
-## Linux
+## Instalace
+| Systém | Soubor z [vydání](https://github.com/krovak1/fototisk/releases) |
+|---|---|
+| Windows 10/11 | `FotoTisk-X.Y.Z-setup.exe` – vše v jednom, **Python ani nic dalšího není potřeba** |
+| Windows bez instalace | `FotoTisk-X.Y.Z-portable.zip` – rozbalit a spustit `FotoTisk.exe` |
+| Fedora / openSUSE | `sudo dnf install ./fototisk-X.Y.Z-1.noarch.rpm` |
+| Ubuntu / Kubuntu / KDE Neon / Debian | `sudo apt install ./fototisk_X.Y.Z_all.deb` |
+| Manjaro / Arch | `sudo pacman -U fototisk-X.Y.Z-1-any.pkg.tar.zst` nebo z AUR: `yay -S fototisk` |
+
+Ve Windows 11 je položka v kontextovém menu pod *Zobrazit další možnosti* (Shift+F10).
+U přenosné verze ji zapnete v **Nastavení → Integrace do systému**.
+
+## Skripty
 | Skript | Co dělá |
 |---|---|
-| `./install.sh` | nainstaluje PyQt6 + aplikaci + kontextové menu |
-| `./uninstall.sh` | odinstaluje |
-| `./spustit.sh [fotky]` | spuštění bez instalace |
-| `./build-rpm.sh` | RPM balíček do `dist/` (Fedora) |
-| `./build-deb.sh` | DEB balíček do `dist/` (Kubuntu, Neon) |
-| `makepkg -si` | Manjaro/Arch (PKGBUILD); AUR balíček je ve složce `aur/` |
+| `./build.sh` | sestaví tar.gz, DEB, RPM a Arch balíček do `dist/` |
+| `build.bat` | (Windows) sestaví `FotoTisk.exe` se vším (PyInstaller) → `setup.exe` (NSIS) + `portable.zip` |
+| `sudo ./install.sh` / `sudo ./uninstall.sh` | instalace / odinstalace bez balíčku |
+| `./spustit.sh`, `spustit.bat` | spuštění ze zdrojáků |
+| `./nahraj na git.sh` | nahraje kód na GitHub, vytvoří vydání se všemi balíčky z `dist/` a pošle balíček do AUR |
+| `nahraj na git.bat` | totéž na Windows (sestaví a přidá setup.exe + portable.zip) |
 
-## Windows
-| Skript | Co dělá |
-|---|---|
-| `installer-python.nsi` | NSIS instalátor sestavitelný i na Linuxu (`makensis`), Python doinstaluje sám |
-| `build-windows.bat` | sestaví `FotoTisk.exe` (PyInstaller) a instalátor `FotoTisk-X.Y.Z-Setup.exe` (NSIS, `installer.nsi`) |
-| `instalovat-windows.bat` | instalace bez exe (Python + PyQt6), kontextové menu + *Odeslat do* |
-| `spustit.bat` | spuštění bez instalace |
-| `odinstalovat-windows.bat` | odinstaluje verzi z `instalovat-windows.bat` |
+Po nahrání do `main` sestaví GitHub Actions (`.github/workflows/release.yml`) všechny balíčky
+znovu a vydání `vX.Y.Z` aktualizují. Novou verzi vydáte změnou `VERSION` v `fototisk_app/config.py`.
 
-Instalátor (Setup.exe) přidá položku **Vytisknout fotky (FotoTisk)** do kontextového menu fotek
-i složek, *Odeslat do*, nabídku Start a odinstalaci v Nastavení → Aplikace.
+## Struktura
+```
+fototisk.py              spouštěč
+fototisk_app/            aplikace (ui, layout, theme, integration, winutil, config)
+data/                    ikona, .desktop, kontextové menu (Dolphin, Nemo, Nautilus)
+packaging/               RPM spec, PKGBUILD, debian/, install-files.sh, windows/ (PyInstaller + NSIS)
+aur/                     šablony PKGBUILD a .SRCINFO pro AUR
+```
 
-## Nahrání na GitHub + release
-`./nahraj na git.sh` nahraje kód, vytvoří/aktualizuje release se všemi balíčky z `dist/`
-(Setup.exe, RPM, DEB, Arch, zip) a pošle balíček do AUR. `./nahraj na git.sh --build` je předtím sestaví znovu.
+Zkratky: `Ctrl+P` tisk, `Ctrl+O` přidat fotky, `PgUp/PgDown` stránky, `Ctrl+1..3` stránky aplikace.
 
-Stačí spustit **jeden** skript – nahraje kód i workflow `.github/workflows/release.yml`.
-Od té chvíle GitHub Actions při každém releasu/tagu `vX.Y.Z` sám sestaví RPM, DEB,
-Windows `Setup.exe` (NSIS) a `portable.exe` a přidá je do releasu
-(ručně: Actions → Release → Run workflow).
-
-- Linux: `./nahraj na git.sh` – sestaví RPM + DEB + zip, nahraje kód a vytvoří release `vX.Y.Z`
-- Windows: `nahraj na git.bat` – sestaví Setup.exe + portable.exe, nahraje kód a přidá je do releasu
-
-Ve Windows 11 je položka pod *Zobrazit další možnosti* (Shift+F10) – stejně jako u jiných klasických programů.
-Víc označených fotek se vždy otevře v jednom okně.
-
-Zkratky: `Ctrl+P` tisk, `PgUp/PgDown` stránky.
+© 2026 Marek Chromý · licence MIT
