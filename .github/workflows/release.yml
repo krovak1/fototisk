@@ -1,57 +1,105 @@
 name: Release
-
+# Při každém nahrání do main (a při tagu vX.Y.Z nebo ručním spuštění) sestaví DEB, RPM, Arch,
+# Windows setup.exe + portable.zip a nahraje je do vydání vX.Y.Z (verze z fototisk_app/config.py).
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["README.md", "CHANGELOG.md", "docs/**", "aur/**"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  linux:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "v=$(python3 -c "import re;print(re.search(r'VERSION = \"([^\"]+)\"', open('fototisk_app/config.py').read()).group(1))")" >> "$GITHUB_OUTPUT"
+
+  deb:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y rpm
-      - run: bash build-deb.sh && bash build-rpm.sh
-      - name: Zip pro Windows (Python)
-        run: |
-          VER=$(grep -oP '^VERSION = "\K[^"]+' fototisk.py)
-          W=tmp/FotoTisk-$VER-windows-python; mkdir -p $W
-          cp fototisk.py fototisk.svg fototisk.ico README.md spustit.bat instalovat-windows.bat odinstalovat-windows.bat $W/
-          (cd tmp && zip -qr ../dist/FotoTisk-$VER-windows-python.zip FotoTisk-$VER-windows-python)
+      - run: bash build.sh
       - uses: actions/upload-artifact@v4
-        with: { name: linux, path: dist/* }
+        with:
+          name: deb
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - run: dnf install -y rpm-build python3 tar gzip findutils
+      - uses: actions/checkout@v4
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: rpm, path: "dist/*.rpm" }
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm base-devel python git
+      - uses: actions/checkout@v4
+      - run: |
+          useradd -m builder
+          chown -R builder .
+          su builder -c "bash build.sh"
+      - uses: actions/upload-artifact@v4
+        with: { name: arch, path: "dist/*.pkg.tar.zst" }
 
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with: { python-version: "3.13" }
       - run: pip install PyQt6 pyinstaller
-      - run: pyinstaller --noconfirm --onefile --windowed --name FotoTisk --icon fototisk.ico --add-data "fototisk.svg;." fototisk.py
-      - name: NSIS instalátor
-        shell: bash
-        run: |
-          VER=$(grep -oP '^VERSION = "\K[^"]+' fototisk.py)
-          choco install nsis -y --no-progress
-          "/c/Program Files (x86)/NSIS/makensis.exe" -DVERSION=$VER installer.nsi
-          cp dist/FotoTisk.exe dist/FotoTisk-$VER-portable.exe
+      - name: NSIS
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - shell: cmd
+        run: build.bat
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: "dist/FotoTisk-*.exe" }
+        with:
+          name: windows
+          path: |
+            dist/*-setup.exe
+            dist/*-portable.zip
 
   release:
-    needs: [linux, windows]
+    needs: [version, deb, rpm, arch, windows]
+    if: ${{ !cancelled() && needs.deb.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
-      - env:
+      - run: ls -la out
+      - name: Odstranit z vydání staré soubory, které už se nesestavují
+        env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.version.outputs.v }}
         run: |
-          VER=$(grep -oP '^VERSION = "\K[^"]+' fototisk.py)
-          gh release create "v$VER" out/* --title "FotoTisk $VER" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA" \
-            || gh release upload "v$VER" out/* --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null | while read -r n; do
+            [ -f "out/$n" ] || gh release delete-asset "$TAG" "$n" -R "$GITHUB_REPOSITORY" -y
+          done || true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          name: FotoTisk ${{ needs.version.outputs.v }}
+          files: out/*
+          overwrite_files: true
+          generate_release_notes: true
